@@ -1,4 +1,3 @@
-import argparse
 import os
 import shutil
 import time
@@ -7,9 +6,7 @@ import subprocess
 import psutil
 import threading
 from typing import Optional, Tuple
-
-from DSR_Difference.dsr_difference import DsrDifference
-# 사용자 모듈 임포트
+from Source_Codes.Profiler.profiler import Profiler
 from Source_Codes.Analyzer.analyzer import Analyzer
 from Source_Codes.ETC.file_management import FileManagement
 from Source_Codes.Profiler.bench_start_detector import BenchStartDetector
@@ -360,7 +357,7 @@ def _stop_pid_monitor(stop_evt: Optional[threading.Event], th: Optional[threadin
 
 def run_profiling_with_managed_game(game_path_or_name: str, profiling_sec: int, _loading_sec: int,
                                     game_profiling_sensitivity: float, triggering_frames: int, sustain_checks: int,
-                                    search_pid_flag: bool = False):
+                                    search_pid_flag: bool = False, stand_by_sec: int = 5):
     # 내부 함수: 이름으로 PID 찾기
     def _get_pid_by_name(process_name: str):
         for proc in psutil.process_iter(['pid', 'name']):
@@ -442,7 +439,8 @@ def run_profiling_with_managed_game(game_path_or_name: str, profiling_sec: int, 
             _stop_pid_monitor(pid_mon_evt, pid_mon_thread)
             stop_all_presentmon_sessions()
 
-            print("프로파일링 시작")
+            print(f"프로파일링 시작 대기중 {stand_by_sec}초")
+            time.sleep(stand_by_sec)
         else:
             print(f"인게임 전환 감지 실패 (또는 타임아웃) - 이유: {starter.debug_info()['last_reason']}")
             # 실패 시 중단
@@ -450,7 +448,6 @@ def run_profiling_with_managed_game(game_path_or_name: str, profiling_sec: int, 
             return
 
         # 실제 프로파일러 실행
-        from Source_Codes.Profiler.profiler import Profiler
         pr = Profiler(pid=game_pid, profiling_sec=profiling_sec, presentmon_path=PRESENTMON_PATH)
         result = pr.run()
         print(result)
@@ -526,12 +523,13 @@ def apply_options():
 
 
 def profiler():
-    _GAME_PATH_OR_NAME = 'C:\\Users\\Asurada\\Desktop\\Ezbench.url'  # 프로세스 이름
-    _PROFILING_SEC = 60  # 프로파일링 시간 (초)
-    _LOADING_SEC = 3
+    _GAME_PATH_OR_NAME = 'C:\\Users\\Asurada\\Desktop\\World War Z.url'  # 프로세스 이름
+    _PROFILING_SEC = 40  # 프로파일링 시간 (초)
+    _LOADING_SEC = 15
     _GAME_PROFILING_SENSITIVITY = 2  # 민감도
-    _TRIGGERING_FRAMES = 60  # 베이스라인 샘플 수
-    _SUSTAIN_CHECKS = 5 # 연속 감지 횟수
+    _TRIGGERING_FRAMES = 120  # 베이스라인 샘플 수
+    _SUSTAIN_CHECKS = 10 # 연속 감지 횟수
+    _STAND_BY_SEC = 5
     _PID_FLAG = False  # True = PID 검색 모드
 
     run_profiling_with_managed_game(
@@ -541,7 +539,8 @@ def profiler():
         _GAME_PROFILING_SENSITIVITY,
         _TRIGGERING_FRAMES,
         _SUSTAIN_CHECKS,
-        _PID_FLAG
+        _PID_FLAG,
+        _STAND_BY_SEC
     )
     remove_noised_files()
 
@@ -559,19 +558,19 @@ if __name__ == "__main__":
     remove_all_files(False)
 
     # 2. 프로파일링 실행 (관리자 권한 필요)
-    # profiler()
+    profiler()
 
     # 3. 옵션 제안 및 적용 분석 (필요시 주석 해제)
     # suggest_options()
     # apply_options()
 
-    dsr_difference = DsrDifference(
-        r"DSR_Difference/Comparison_Data_1",
-        r"DSR_Difference/Comparison_Data_2",
-        r"DSR_Difference/Results",  # 생략 가능
-    )
-
-    diff_result = dsr_difference.diff
-    print(diff_result)
+    # dsr_difference = DsrDifference(
+    #     r"DSR_Difference/Comparison_Data_1",
+    #     r"DSR_Difference/Comparison_Data_2",
+    #     r"DSR_Difference/Results",  # 생략 가능
+    # )
+    #
+    # diff_result = dsr_difference.diff
+    # print(diff_result)
 
     print('프로그램 종료')
