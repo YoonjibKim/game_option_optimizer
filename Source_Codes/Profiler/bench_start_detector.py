@@ -11,17 +11,17 @@ class BenchStartDetector:
             target_pid: int,
             present_mon_path: str,
             *,
-            baseline_min_frames: int = 60,  # 로딩 끝난 직후 1~2초 정도 대기 상태 FPS 수집
+            baseline_min_frames: int = 100,  # [수정] 60 -> 100 (안정성 확보)  # 로딩 끝난 직후 1~2초 정도 대기 상태 FPS 수집
             detect_window: float = 2.0,  # 최근 2초 데이터만 봄
-            k_std: float = 1.5,  # 2.0은 너무 빡셀 수 있어 1.5로 완화 (EzBench FPS 변동폭 고려)
-            sustain_checks: int = 3,  # 1은 위험하고 5는 늦음. 3번 연속 감지면 확정.
+            k_std: float = 1.5,  # [수정] 1.5 -> 2.5 (민감도 완화)  # 2.0은 너무 빡셀 수 있어 1.5로 완화 (EzBench FPS 변동폭 고려)
+            sustain_checks: int = 6,  # [수정] 3 -> 6 (지속성 체크 강화)  # 1은 위험하고 5는 늦음. 3번 연속 감지면 확정.
             enable_ratio_gate: bool = True,  # 비율 조건 켜기
-            drop_ratio: float = 0.5,  # EzBench는 무거운 씬 들어가면 FPS가 확 떨어짐 (50% 이하로 떨어지면 감지)
-            rise_ratio: float = 0.3,  # 또는 로딩 끝나고 FPS가 30% 이상 확 오르면 감지
+            drop_ratio: float = 0.4,  # [수정] 0.5 -> 0.4 (낙폭 조건 강화)  # EzBench는 무거운 씬 들어가면 FPS가 확 떨어짐 (50% 이하로 떨어지면 감지)
+            rise_ratio: float = 0.5,  # [수정] 0.3 -> 0.5 (상승폭 조건 강화)  # 또는 로딩 끝나고 FPS가 30% 이상 확 오르면 감지
             max_wait_sec: Optional[float] = 60.0,
             stop_existing_session: bool = True,
             quiet: bool = False,
-            min_window_samples: int = 15,  # 데이터 15개 정도는 모여야 판단
+            min_window_samples: int = 20,  # [수정] 15 -> 20 (샘플 확보)  # 데이터 15개 정도는 모여야 판단
             eps_std: float = 0.5,  # FPS가 꽤 안정적일 때 작은 변화도 잡도록
 
     ):

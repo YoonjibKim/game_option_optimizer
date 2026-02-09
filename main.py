@@ -523,7 +523,7 @@ def apply_options():
 
 
 def profiler():
-    _GAME_PATH_OR_NAME = 'C:\\Users\\Asurada\\Desktop\\World War Z.url'  # 프로세스 이름
+    _GAME_PATH_OR_NAME = "C:\\Users\\Asurada\\Desktop\\Overwatch® 2.url"  # 프로세스 이름
     _PROFILING_SEC = 40  # 프로파일링 시간 (초)
     _LOADING_SEC = 15
     _GAME_PROFILING_SENSITIVITY = 2  # 민감도
@@ -555,7 +555,7 @@ if __name__ == "__main__":
     print('프로그램 시작')
 
     # 1. 파일 초기화 (필요시 주석 해제)
-    remove_all_files(False)
+    # remove_all_files(False)
 
     # 2. 프로파일링 실행 (관리자 권한 필요)
     profiler()
